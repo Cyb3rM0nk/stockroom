@@ -1,0 +1,109 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  WAREHOUSE_MANAGER
+  PHARMACIST
+  STORE_MANAGER
+  STORE_STAFF
+  VIEWER
+}
+
+enum MovementType {
+  OPENING
+  RECEIPT
+  ISSUE
+  TRANSFER_OUT
+  TRANSFER_IN
+  ADJUSTMENT
+  RETURN_TO_SUPPLIER
+}
+
+model Company {
+  id        String          @id @default(uuid())
+  name      String
+  createdAt DateTime        @default(now())
+  users     User[]
+  sites     Site[]
+  products  Product[]
+  batches   Batch[]
+  movements StockMovement[]
+}
+
+model User {
+  id           String          @id @default(uuid())
+  companyId    String
+  company      Company         @relation(fields: [companyId], references: [id])
+  email        String          @unique
+  passwordHash String
+  name         String
+  role         Role
+  active       Boolean         @default(true)
+  createdAt    DateTime        @default(now())
+  movements    StockMovement[]
+}
+
+model Site {
+  id        String          @id @default(uuid())
+  companyId String
+  company   Company         @relation(fields: [companyId], references: [id])
+  name      String
+  active    Boolean         @default(true)
+  movements StockMovement[]
+
+  @@unique([companyId, name])
+}
+
+model Product {
+  id        String          @id @default(uuid())
+  companyId String
+  company   Company         @relation(fields: [companyId], references: [id])
+  code      String
+  name      String
+  scheduleH Boolean         @default(false)
+  active    Boolean         @default(true)
+  batches   Batch[]
+  movements StockMovement[]
+
+  @@unique([companyId, code])
+}
+
+model Batch {
+  id         String          @id @default(uuid())
+  companyId  String
+  company    Company         @relation(fields: [companyId], references: [id])
+  productId  String
+  product    Product         @relation(fields: [productId], references: [id])
+  batchNo    String
+  expiryDate DateTime
+  movements  StockMovement[]
+
+  @@unique([companyId, productId, batchNo])
+}
+
+model StockMovement {
+  id        String       @id @default(uuid())
+  companyId String
+  company   Company      @relation(fields: [companyId], references: [id])
+  productId String
+  product   Product      @relation(fields: [productId], references: [id])
+  batchId   String
+  batch     Batch        @relation(fields: [batchId], references: [id])
+  siteId    String
+  site      Site         @relation(fields: [siteId], references: [id])
+  quantity  Int
+  type      MovementType
+  reason    String?
+  userId    String
+  user      User         @relation(fields: [userId], references: [id])
+  createdAt DateTime     @default(now())
+
+  @@index([companyId, productId, siteId])
+}
