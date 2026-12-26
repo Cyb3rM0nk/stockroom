@@ -1,4 +1,16 @@
 import "dotenv/config";
+import { app } from "./app";
+
+const PORT = Number(process.env.PORT) || 3000;
+
+app.listen(PORT, () => {
+  console.log("API running on port " + PORT);
+});
+
+
+
+/*
+import "dotenv/config";
 import express from "express";
 import { authRouter } from "./routes/auth";
 
@@ -15,7 +27,8 @@ const PORT = Number(process.env.PORT) || 3000;
 
 app.listen(PORT, () => {
   console.log("API running on port " + PORT);
-});
+}); 
+*/
 
 
 
